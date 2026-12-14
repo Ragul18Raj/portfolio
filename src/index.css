@@ -1,0 +1,335 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: #05050a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+html,
+body {
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  background: #05050a;
+  color: #f5f1e8;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+::selection {
+  background: #ff8a3d;
+  color: #05050a;
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ── custom cursor ─────────────────────────────────────────────────────── */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+.cursor-dot,
+.cursor-ring,
+.cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 0.35s ease;
+}
+.cursor-dot {
+  z-index: 101;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fff;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  z-index: 100;
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  mix-blend-mode: difference;
+  display: grid;
+  place-items: center;
+  transform-origin: center;
+}
+.cursor-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: #000;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cursor-ring[data-mode='label'] .cursor-label {
+  opacity: 1;
+}
+/* soft light that brightens whatever is under the pointer */
+.cursor-glow {
+  z-index: 1;
+  width: 520px;
+  height: 520px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 186, 120, 0.13) 0%,
+    rgba(255, 150, 90, 0.06) 30%,
+    rgba(124, 196, 255, 0.03) 50%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+
+/* ── film grain (blended over everything) ─────────────────────────────── */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-6%, 4%); }
+  40% { transform: translate(4%, -8%); }
+  60% { transform: translate(-9%, -3%); }
+  80% { transform: translate(7%, 6%); }
+  100% { transform: translate(0, 0); }
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+  .hud {
+    @apply font-mono text-[10px] uppercase tracking-[0.25em] text-dim;
+  }
+  .chip {
+    @apply rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-star/85;
+  }
+  .btn {
+    @apply relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-white/20 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-star transition-colors duration-300;
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #f5f1e8;
+    transform: translateY(101%);
+    border-radius: inherit;
+    transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: translateY(0);
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    color: #05050a;
+  }
+  .btn > * {
+    position: relative;
+  }
+  .btn-solid {
+    @apply bg-star text-void border-star;
+  }
+  .btn-solid::before {
+    background: #ff8a3d;
+  }
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #7cc4ff;
+  outline-offset: 4px;
+}
+
+/* ── text effects ──────────────────────────────────────────────────────── */
+.text-plasma {
+  background: linear-gradient(100deg, #fff3e0 0%, #ffc46b 22%, #ff8a3d 40%, #fff3e0 55%, #7cc4ff 75%, #fff3e0 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: plasma 9s linear infinite;
+}
+@keyframes plasma {
+  to { background-position: -220% 0; }
+}
+.text-stroke {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(245, 241, 232, 0.35);
+}
+.chroma:hover {
+  text-shadow: -2px 0 rgba(255, 60, 60, 0.75), 2px 0 rgba(60, 200, 255, 0.75);
+}
+.blend-diff {
+  mix-blend-mode: difference;
+}
+
+/* hero letters */
+.hero-letter {
+  display: inline-block;
+  will-change: transform;
+  transition: color 0.3s;
+}
+
+/* ── marquee ───────────────────────────────────────────────────────────── */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ── planets ───────────────────────────────────────────────────────────── */
+.planet {
+  position: relative;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow:
+    inset -22px -18px 60px rgba(0, 0, 0, 0.85),
+    inset 10px 8px 30px rgba(255, 255, 255, 0.12),
+    0 0 80px var(--glow, rgba(255, 138, 61, 0.35));
+}
+.planet-surface {
+  position: absolute;
+  inset: -10% -100% -10% 0;
+  background:
+    repeating-linear-gradient(
+      172deg,
+      var(--c1) 0 6%,
+      var(--c2) 9% 15%,
+      var(--c1) 18% 21%,
+      var(--c3) 26% 31%,
+      var(--c2) 36% 44%,
+      var(--c1) 48% 50%
+    );
+  filter: blur(2px) saturate(120%);
+  animation: spin-surface 26s linear infinite;
+}
+@keyframes spin-surface {
+  to { transform: translateX(-50%); }
+}
+.planet-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.35), transparent 38%),
+    radial-gradient(circle at 70% 75%, rgba(0, 0, 0, 0.75), transparent 60%);
+  mix-blend-mode: soft-light;
+}
+.planet-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 165%;
+  height: 34%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  border: 6px solid rgba(201, 242, 255, 0.35);
+  box-shadow: 0 0 0 10px rgba(124, 196, 255, 0.12), inset 0 0 20px rgba(124, 196, 255, 0.3);
+  pointer-events: none;
+}
+
+/* ── orbits for languages ─────────────────────────────────────────────── */
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  animation: orbit var(--dur, 30s) linear infinite;
+}
+.orbit-item {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -50%;
+  animation: counter var(--dur, 30s) linear infinite;
+}
+@keyframes orbit {
+  from { transform: translate(-50%, -50%) rotate(var(--start, 0deg)); }
+  to { transform: translate(-50%, -50%) rotate(calc(var(--start, 0deg) + 360deg)); }
+}
+@keyframes counter {
+  from { transform: rotate(calc(-1 * var(--start, 0deg))); }
+  to { transform: rotate(calc(-1 * var(--start, 0deg) - 360deg)); }
+}
+.orbits:hover .orbit,
+.orbits:hover .orbit-item {
+  animation-play-state: paused;
+}
+
+/* constellation lines draw in */
+.constellation line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.constellation.is-drawn line {
+  stroke-dashoffset: 0;
+}
+.constellation circle {
+  transition: r 0.3s, opacity 0.3s;
+}
+
+/* wormhole overlay */
+.wormhole {
+  clip-path: circle(0% at var(--cx, 50%) var(--cy, 50%));
+  transition: clip-path 0.9s cubic-bezier(0.77, 0, 0.18, 1);
+}
+.wormhole.is-open {
+  clip-path: circle(150% at var(--cx, 50%) var(--cy, 50%));
+}
+
+@media (hover: none) {
+  .grain {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .marquee,
+  .planet-surface,
+  .orbit,
+  .orbit-item,
+  .text-plasma {
+    animation: none !important;
+  }
+  .wormhole {
+    transition: none;
+  }
+}
